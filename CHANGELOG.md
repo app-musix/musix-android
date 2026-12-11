@@ -2,6 +2,10 @@
 
 A versão fica em `gradle.properties` (`musixVersion`), fonte única. Toda entrega publicada sobe a versão; o Android só atualiza por cima se o número crescer.
 
+## 0.3.1 (2026-12-11)
+
+- Os endereços entram no backup do Android (conta Google do próprio usuário) e voltam depois de reinstalar o app ou trocar de aparelho. Atualizar por cima já mantinha tudo. Só os ajustes entram, o login do cliente não.
+
 ## 0.3.0 (2026-12-11)
 
 - Atualização pelo próprio app: a aba "Android app" mostra quando há versão nova, baixa o APK do GitHub, confere o SHA-256 e abre o instalador do Android (que pede a confirmação). Na primeira vez o Android pede para permitir a instalação de apps pelo MUSIX.

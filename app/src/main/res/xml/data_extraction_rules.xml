@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backup do Android (conta Google do próprio usuário): só os ajustes e os endereços, para
+     sobreviverem a reinstalar o app ou trocar de aparelho. O login do cliente não entra. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="sharedpref" path="musix.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="sharedpref" path="musix.xml" />
+    </device-transfer>
+</data-extraction-rules>

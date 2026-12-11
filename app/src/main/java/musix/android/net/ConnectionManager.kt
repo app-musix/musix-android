@@ -1,0 +1,132 @@
+package musix.android.net
+
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
+import musix.android.Settings
+import musix.android.system.BluetoothSwitch
+import musix.android.system.Tailscale
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.Executors
+import java.util.concurrent.ScheduledFuture
+import java.util.concurrent.TimeUnit
+
+/**
+ * Escolhe qual endereço usar e liga/desliga a VPN. Reage a mudanças de rede em vez de ficar
+ * consultando; só repete o teste enquanto o servidor não responde e alguém está usando o app.
+ */
+class ConnectionManager(private val context: Context, private val settings: Settings) {
+    fun interface Listener {
+        /** url = null quando nenhum endereço responde. */
+        fun onServer(url: String?)
+    }
+
+    private val connectivity = context.getSystemService(ConnectivityManager::class.java)
+    private val executor = Executors.newSingleThreadScheduledExecutor()
+    private val main = Handler(Looper.getMainLooper())
+    private val wifiNetworks = mutableSetOf<Network>()
+
+    @Volatile private var listener: Listener? = null
+    private var pending: ScheduledFuture<*>? = null
+    private var attempt = 0
+    private var bluetoothRequested = false
+
+    private val defaultCallback = object : ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network: Network) = recheck(DEBOUNCE_MS)
+        override fun onLost(network: Network) = recheck(DEBOUNCE_MS)
+    }
+
+    private val wifiCallback = object : ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network: Network) {
+            executor.execute { wifiNetworks += network }
+            recheck(DEBOUNCE_MS)
+        }
+
+        override fun onLost(network: Network) {
+            executor.execute { wifiNetworks -= network }
+            recheck(DEBOUNCE_MS)
+        }
+    }
+
+    /** Chamado quando alguém passa a usar a conexão (a tela aparece). */
+    fun start(newListener: Listener) {
+        listener = newListener
+        connectivity.registerDefaultNetworkCallback(defaultCallback)
+        val wifi = NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_WIFI).build()
+        connectivity.registerNetworkCallback(wifi, wifiCallback)
+        recheck()
+    }
+
+    fun stop() {
+        listener = null
+        connectivity.unregisterNetworkCallback(defaultCallback)
+        connectivity.unregisterNetworkCallback(wifiCallback)
+        executor.execute {
+            pending?.cancel(false)
+            wifiNetworks.clear()
+        }
+    }
+
+    fun recheck(delayMs: Long = 0) {
+        executor.execute {
+            attempt = 0
+            schedule(delayMs)
+        }
+    }
+
+    private fun schedule(delayMs: Long) {
+        pending?.cancel(false)
+        pending = executor.schedule(::evaluate, delayMs, TimeUnit.MILLISECONDS)
+    }
+
+    private fun evaluate() {
+        if (listener == null) return
+        val local = settings.localUrl
+        val vpn = settings.vpnUrl
+        val localProbe = CompletableFuture.supplyAsync { Reachability.isReachable(local) }
+        val vpnReachable = Reachability.isReachable(vpn)
+        val situation = ConnectionRules.Situation(
+            localReachable = localProbe.join(),
+            vpnReachable = vpnReachable,
+            vpnActive = isVpnActive(),
+            wifiAvailable = wifiNetworks.isNotEmpty(),
+            vpnStartedByApp = settings.vpnStartedByApp,
+            autoConnect = settings.autoConnect && vpn.isNotEmpty(),
+        )
+        val decision = ConnectionRules.decide(situation)
+        Log.i(TAG, "$situation -> $decision")
+        apply(decision)
+
+        val url = when (decision.target) {
+            ConnectionRules.Target.LOCAL -> local
+            ConnectionRules.Target.VPN -> vpn
+            null -> null
+        }
+        main.post { listener?.onServer(url) }
+        if (url == null) schedule(TimeUnit.SECONDS.toMillis(ConnectionRules.retryDelaySeconds(attempt++)))
+    }
+
+    private fun apply(decision: ConnectionRules.Decision) {
+        if (decision.connectVpn && Tailscale.connect(context)) settings.vpnStartedByApp = true
+        if (decision.disconnectVpn) Tailscale.disconnect(context)
+        if (decision.target == ConnectionRules.Target.LOCAL) {
+            settings.vpnStartedByApp = false
+            bluetoothRequested = false
+        }
+        // Uma vez por saída de casa: se a pessoa desligar o Bluetooth, o app não insiste.
+        if (decision.enableBluetooth && !bluetoothRequested) bluetoothRequested = BluetoothSwitch.enable(context)
+    }
+
+    private fun isVpnActive(): Boolean = connectivity.getNetworkCapabilities(connectivity.activeNetwork)
+        ?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
+
+    private companion object {
+        const val TAG = "MusixConnection"
+        const val DEBOUNCE_MS = 1000L
+    }
+}

@@ -1,0 +1,70 @@
+package musix.android.net
+
+import musix.android.net.ConnectionRules.Decision
+import musix.android.net.ConnectionRules.Situation
+import musix.android.net.ConnectionRules.Target
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class ConnectionRulesTest {
+    private val atHome = Situation(
+        localReachable = true,
+        vpnReachable = false,
+        vpnActive = false,
+        wifiAvailable = true,
+        vpnStartedByApp = false,
+        autoConnect = true,
+    )
+    private val leftHome = atHome.copy(localReachable = false, wifiAvailable = false)
+
+    @Test
+    fun usesLocalAtHome() {
+        assertEquals(Decision(Target.LOCAL), ConnectionRules.decide(atHome))
+    }
+
+    @Test
+    fun leavingHomeTurnsOnVpnAndBluetooth() {
+        assertEquals(Decision(null, connectVpn = true, enableBluetooth = true), ConnectionRules.decide(leftHome))
+    }
+
+    @Test
+    fun usesVpnOnceItResponds() {
+        val onVpn = leftHome.copy(vpnReachable = true, vpnActive = true)
+        assertEquals(Decision(Target.VPN, enableBluetooth = true), ConnectionRules.decide(onVpn))
+    }
+
+    @Test
+    fun anotherWifiDoesNotTouchBluetooth() {
+        val elsewhere = leftHome.copy(wifiAvailable = true)
+        assertEquals(Decision(null, connectVpn = true), ConnectionRules.decide(elsewhere))
+    }
+
+    @Test
+    fun backHomeTurnsOffOnlyTheVpnTheAppStarted() {
+        val back = atHome.copy(vpnActive = true)
+        assertEquals(Decision(Target.LOCAL), ConnectionRules.decide(back))
+        assertEquals(
+            Decision(Target.LOCAL, disconnectVpn = true),
+            ConnectionRules.decide(back.copy(vpnStartedByApp = true)),
+        )
+    }
+
+    @Test
+    fun switchOffNeverTouchesVpnOrBluetooth() {
+        assertEquals(Decision(null), ConnectionRules.decide(leftHome.copy(autoConnect = false)))
+    }
+
+    @Test
+    fun retriesBackOffThenStayAtFifteenSeconds() {
+        assertEquals(listOf(1L, 2L, 4L, 8L, 15L, 15L), (0..5).map(ConnectionRules::retryDelaySeconds))
+    }
+
+    @Test
+    fun normalizesAddresses() {
+        assertEquals("http://casa:1972", ConnectionRules.normalizeUrl(" casa:1972/ "))
+        assertEquals("https://musix.example", ConnectionRules.normalizeUrl("https://musix.example/rota"))
+        assertNull(ConnectionRules.normalizeUrl("ftp://casa"))
+        assertNull(ConnectionRules.normalizeUrl("   "))
+    }
+}

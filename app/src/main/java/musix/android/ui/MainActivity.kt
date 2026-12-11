@@ -1,0 +1,126 @@
+package musix.android.ui
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.view.View
+import android.webkit.CookieManager
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.window.OnBackInvokedDispatcher
+import musix.android.BuildConfig
+import musix.android.MusixApp
+import musix.android.R
+import musix.android.Settings
+import musix.android.system.BluetoothSwitch
+import musix.android.web.CookieSync
+
+/** Casca: mostra o cliente web do servidor e acompanha o endereço escolhido. */
+class MainActivity : Activity() {
+    private lateinit var web: WebView
+    private lateinit var offline: View
+    private val settings by lazy { Settings(this) }
+    private val connection get() = (application as MusixApp).connection
+
+    /** Endereço (origem) carregado no WebView; null antes da primeira carga. */
+    private var loadedBase: String? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+        web = findViewById(R.id.web)
+        offline = findViewById(R.id.offline)
+        setUpWebView()
+        findViewById<View>(R.id.retry).setOnClickListener { connection.recheck() }
+        findViewById<View>(R.id.settings).setOnClickListener { openSettings() }
+        onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) {
+            if (web.canGoBack()) web.goBack() else moveTaskToBack(true)
+        }
+        if (settings.localUrl.isEmpty() || intent.action == ACTION_SETTINGS) openSettings()
+        if (settings.autoConnect && !BluetoothSwitch.hasPermission(this)) {
+            requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), 0)
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.action == ACTION_SETTINGS) openSettings()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        connection.start(::showServer)
+    }
+
+    override fun onStop() {
+        connection.stop()
+        CookieManager.getInstance().flush()
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        web.destroy()
+        super.onDestroy()
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun setUpWebView() {
+        web.setBackgroundColor(getColor(R.color.background))
+        web.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            mediaPlaybackRequiresUserGesture = false
+            setSupportZoom(false)
+            userAgentString += " MusixAndroid/${BuildConfig.VERSION_NAME}"
+        }
+        web.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
+                openOutside(request.url)
+
+            override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+                if (!request.isForMainFrame) return
+                loadedBase = null
+                offline.visibility = View.VISIBLE
+                connection.recheck(RELOAD_DELAY_MS)
+            }
+        }
+    }
+
+    private fun showServer(url: String?) {
+        val current = loadedBase
+        if (url == null) {
+            // Com a página já aberta não a cobrimos: a música pode seguir pelo buffer.
+            if (current == null) offline.visibility = View.VISIBLE
+            return
+        }
+        offline.visibility = View.GONE
+        if (url == current) return
+        val path = if (current != null) web.url?.removePrefix(current).orEmpty() else ""
+        if (current != null) CookieSync.copy(current, url)
+        loadedBase = url
+        web.loadUrl(url + path)
+    }
+
+    /** Links para fora do servidor abrem no navegador; musix://settings abre os ajustes. */
+    private fun openOutside(target: Uri): Boolean {
+        if (target.scheme == "musix") {
+            openSettings()
+            return true
+        }
+        if (loadedBase?.let { Uri.parse(it).authority } == target.authority) return false
+        runCatching { startActivity(Intent(Intent.ACTION_VIEW, target)) }
+        return true
+    }
+
+    private fun openSettings() = startActivity(Intent(this, SettingsActivity::class.java))
+
+    private companion object {
+        const val RELOAD_DELAY_MS = 2000L
+        const val ACTION_SETTINGS = "musix.android.SETTINGS"
+    }
+}

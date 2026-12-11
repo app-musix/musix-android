@@ -2,6 +2,27 @@
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut
         android:enabled="true"
+        android:icon="@drawable/ic_shortcut_play"
+        android:shortcutId="resume"
+        android:shortcutShortLabel="@string/shortcut_resume">
+        <intent
+            android:action="musix.android.RESUME"
+            android:targetClass="musix.android.ui.MainActivity"
+            android:targetPackage="musix.android" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_favorite"
+        android:shortcutId="favorites"
+        android:shortcutShortLabel="@string/shortcut_favorites">
+        <intent
+            android:action="musix.android.FAVORITES"
+            android:targetClass="musix.android.ui.MainActivity"
+            android:targetPackage="musix.android" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_settings"
         android:shortcutId="settings"
         android:shortcutShortLabel="@string/settings_title">
         <intent

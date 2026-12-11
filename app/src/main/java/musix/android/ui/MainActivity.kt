@@ -47,6 +47,7 @@ class MainActivity : Activity() {
             if (web.canGoBack()) web.goBack() else moveTaskToBack(true)
         }
         if (settings.localUrl.isEmpty() || intent.action == ACTION_SETTINGS) openSettings()
+        handleShortcut(intent)
         MediaBus.sink = { action, seek ->
             val arg = seek?.toString() ?: "null"
             runOnUiThread {
@@ -65,6 +66,25 @@ class MainActivity : Activity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (intent.action == ACTION_SETTINGS) openSettings()
+        handleShortcut(intent)
+    }
+
+    /** Atalhos do ícone: retomar a fila ou abrir as favoritas (ver window.__musixShell no cliente). */
+    private fun handleShortcut(intent: Intent) {
+        when (intent.action) {
+            ACTION_RESUME -> shellCommand("resume()")
+            ACTION_FAVORITES -> shellCommand("open('/favorites/tracks')")
+        }
+    }
+
+    /** Roda o comando assim que o cliente estiver carregado (tenta por até ~15 s). */
+    private fun shellCommand(call: String, attempt: Int = 0) {
+        val js = "(function(){if(!window.__musixShell)return false;window.__musixShell.$call;return true})()"
+        web.evaluateJavascript(js) { done ->
+            if (done != "true" && attempt < SHELL_RETRIES) {
+                web.postDelayed({ shellCommand(call, attempt + 1) }, SHELL_RETRY_MS)
+            }
+        }
     }
 
     override fun onStart() {
@@ -153,5 +173,9 @@ class MainActivity : Activity() {
     private companion object {
         const val RELOAD_DELAY_MS = 2000L
         const val ACTION_SETTINGS = "musix.android.SETTINGS"
+        const val ACTION_RESUME = "musix.android.RESUME"
+        const val ACTION_FAVORITES = "musix.android.FAVORITES"
+        const val SHELL_RETRIES = 30
+        const val SHELL_RETRY_MS = 500L
     }
 }

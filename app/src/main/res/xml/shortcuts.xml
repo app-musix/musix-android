@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:shortcutId="settings"
+        android:shortcutShortLabel="@string/settings_title">
+        <intent
+            android:action="musix.android.SETTINGS"
+            android:targetClass="musix.android.ui.MainActivity"
+            android:targetPackage="musix.android" />
+    </shortcut>
+</shortcuts>

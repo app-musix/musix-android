@@ -2,6 +2,11 @@
 
 A versão fica em `gradle.properties` (`musixVersion`), fonte única. Toda entrega publicada sobe a versão; o Android só atualiza por cima se o número crescer.
 
+## 0.6.0 (2026-12-11)
+
+- Tela de bloqueio e notificação: capa padrão com o logo do MUSIX quando a faixa não tem capa; ícone pequeno com a silhueta do logo.
+- Botões extras no player do sistema: **Favoritar**, **Repetir** (desligado, fila, faixa) e **Aleatório**. Exigem o servidor 3.44.0 ou mais novo. O Android mostra os dois primeiros; o terceiro aparece onde houver espaço.
+
 ## 0.5.0 (2026-12-11)
 
 - Atalhos ao segurar o ícone: **Continuar tocando** (retoma a fila de onde parou), **Favoritas** e **Ajustes**. Com o servidor 3.43.0 ou mais novo, o MUSIX também retoma a música do ponto em que estava quando o app foi fechado.

@@ -33,6 +33,9 @@
     var audio = activeAudio()
     var position = audio ? audio.currentTime : state.position.position || 0
     var duration = audio && isFinite(audio.duration) ? audio.duration : state.position.duration || 0
+    // Favorita e repetição vêm do cliente (window.__musixShell, servidor 3.44.0 ou mais novo).
+    var shell = null
+    try { shell = window.__musixShell && window.__musixShell.state ? window.__musixShell.state() : null } catch (e) {}
     bridge.mediaUpdate(
       JSON.stringify({
         title: m.title || '',
@@ -42,6 +45,9 @@
         playing: state.playbackState === 'playing',
         position: position,
         duration: duration,
+        shell: !!shell,
+        favorite: !!(shell && shell.favorite),
+        repeat: (shell && shell.repeat) || 'none',
       })
     )
   }
@@ -57,6 +63,13 @@
   Object.defineProperty(navigator, 'mediaSession', { value: session, configurable: true })
 
   window.__musixMediaAction = function (action, arg) {
+    // Botões extras da tela de bloqueio: "shell:favorite", "shell:shuffle", "shell:repeat".
+    if (action.indexOf('shell:') === 0) {
+      var name = action.slice(6)
+      if (window.__musixShell && window.__musixShell[name]) window.__musixShell[name]()
+      setTimeout(push, 700)
+      return
+    }
     var handler = handlers[action]
     if (handler) handler(action === 'seekto' ? { seekTime: arg } : {})
   }

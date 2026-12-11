@@ -12,6 +12,8 @@ import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.drawable.Icon
 import android.media.AudioManager
 import android.media.MediaMetadata
@@ -37,6 +39,18 @@ class MediaService : Service() {
     private var artworkUrl = ""
     private var artwork: Bitmap? = null
 
+    /** Capa para faixas sem capa: o logo do MUSIX sobre #111 (o sistema tira as cores do player dela). */
+    private val defaultArtwork: Bitmap by lazy {
+        Bitmap.createBitmap(DEFAULT_ART_PX, DEFAULT_ART_PX, Bitmap.Config.ARGB_8888).also { bitmap ->
+            val canvas = Canvas(bitmap)
+            canvas.drawColor(Color.parseColor("#111111"))
+            getDrawable(R.drawable.ic_launcher_foreground)?.apply {
+                setBounds(0, 0, DEFAULT_ART_PX, DEFAULT_ART_PX)
+                draw(canvas)
+            }
+        }
+    }
+
     private val noisy = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             // Fone desconectado: pausa, como qualquer player.
@@ -58,6 +72,9 @@ class MediaService : Service() {
                 override fun onSkipToNext() = MediaBus.send("nexttrack")
                 override fun onSkipToPrevious() = MediaBus.send("previoustrack")
                 override fun onSeekTo(pos: Long) = MediaBus.send("seekto", pos / 1000.0)
+                override fun onCustomAction(action: String, extras: android.os.Bundle?) {
+                    if (action in CUSTOM_ACTIONS) MediaBus.send("shell:$action")
+                }
             })
             isActive = true
         }
@@ -98,7 +115,7 @@ class MediaService : Service() {
                 .putString(MediaMetadata.METADATA_KEY_ARTIST, s.artist)
                 .putString(MediaMetadata.METADATA_KEY_ALBUM, s.album)
                 .putLong(MediaMetadata.METADATA_KEY_DURATION, s.durationMs)
-                .apply { artwork?.let { putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, it) } }
+                .putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, artwork ?: defaultArtwork)
                 .build(),
         )
         session.setPlaybackState(
@@ -114,6 +131,7 @@ class MediaService : Service() {
                     if (s.playing) 1f else 0f,
                     SystemClock.elapsedRealtime(),
                 )
+                .apply { if (s.shell) customActions(s).forEach { addCustomAction(it) } }
                 .build(),
         )
         notifications.notify(NOTIFICATION_ID, buildNotification())
@@ -130,7 +148,7 @@ class MediaService : Service() {
             .setContentTitle(s.title.ifEmpty { getString(R.string.app_name) })
             .setContentText(s.artist)
             .setSubText(s.album.ifEmpty { null })
-            .setLargeIcon(artwork)
+            .setLargeIcon(artwork ?: defaultArtwork)
             .setContentIntent(open)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setOnlyAlertOnce(true)
@@ -144,6 +162,34 @@ class MediaService : Service() {
             .setStyle(Notification.MediaStyle().setMediaSession(session.sessionToken).setShowActionsInCompactView(0, 1, 2))
             .build()
     }
+
+    /**
+     * Botões extras do player do sistema (tela de bloqueio e painel), depois de anterior, tocar e próxima.
+     * O Android 13 mostra os dois primeiros; o terceiro aparece onde houver espaço.
+     */
+    private fun customActions(s: MediaState): List<PlaybackState.CustomAction> = listOf(
+        PlaybackState.CustomAction.Builder(
+            "favorite",
+            getString(if (s.favorite) R.string.unfavorite else R.string.favorite),
+            if (s.favorite) R.drawable.ic_favorite else R.drawable.ic_favorite_border,
+        ).build(),
+        PlaybackState.CustomAction.Builder(
+            "repeat",
+            getString(
+                when (s.repeat) {
+                    "all" -> R.string.repeat_all
+                    "one" -> R.string.repeat_one
+                    else -> R.string.repeat_off
+                },
+            ),
+            when (s.repeat) {
+                "all" -> R.drawable.ic_repeat_on
+                "one" -> R.drawable.ic_repeat_one
+                else -> R.drawable.ic_repeat
+            },
+        ).build(),
+        PlaybackState.CustomAction.Builder("shuffle", getString(R.string.shuffle), R.drawable.ic_shuffle).build(),
+    )
 
     private fun action(icon: Int, label: Int, name: String): Notification.Action {
         val pending = PendingIntent.getService(
@@ -175,6 +221,8 @@ class MediaService : Service() {
     companion object {
         private const val CHANNEL = "playback"
         private const val NOTIFICATION_ID = 1
+        private const val DEFAULT_ART_PX = 512
+        private val CUSTOM_ACTIONS = setOf("favorite", "repeat", "shuffle")
         private const val ACTION_PLAY_PAUSE = "musix.android.PLAY_PAUSE"
         private const val ACTION_NEXT = "musix.android.NEXT"
         private const val ACTION_PREVIOUS = "musix.android.PREVIOUS"

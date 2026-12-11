@@ -1,4 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Silhueta branca do logo do MUSIX (o mesmo desenho de ic_launcher_foreground, recortado no logo). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#FFFFFF" android:pathData="M12,3v10.55c-0.59,-0.34 -1.27,-0.55 -2,-0.55 -2.21,0 -4,1.79 -4,4s1.79,4 4,4 4,-1.79 4,-4V7h4V3h-6z" />
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="460"
+    android:viewportHeight="460">
+    <group android:translateX="-170" android:translateY="-170">
+    <group android:translateX="144" android:translateY="140">
+        <group android:translateX="127" android:translateY="128" android:scaleX="0.47" android:scaleY="0.47">
+            <path
+                android:fillColor="#FFFFFF"
+                android:fillType="evenOdd"
+                android:pathData="M135,140a140,140 0,0 1,280 0V377a140,140 0,0 1,-280 0Z M135.2,135h77.8v17h-77.8Z M337,135h77.8v17h-77.8Z M135,195h78v17h-78Z M337,195h78v17h-78Z M135,257h78v16h-78Z M337,257h78v16h-78Z M135,316h78v16h-78Z M337,316h78v16h-78Z M135,375h78v16h-78Z M337,375h78v16h-78Z" />
+            <path
+                android:fillColor="#FFFFFF"
+                android:pathData="M27,283h63v94a185,185 0,0 0,370 0v-94h63v94a248,248 0,0 1,-496 0Z M245,620h60v75h-60Z M135,693h280v62h-280Z" />
+        </group>
+        <group android:pivotX="56" android:pivotY="95" android:translateX="200" android:translateY="-33" android:rotation="180" android:scaleX="0.42" android:scaleY="0.42">
+            <path android:fillColor="#FFFFFF" android:strokeColor="#FFFFFF" android:strokeWidth="8" android:strokeLineJoin="round" android:pathData="M62,0L0,104L40,104L28,190L112,70L70,70L96,0Z" />
+        </group>
+        <group android:pivotX="56" android:pivotY="95" android:translateX="276" android:translateY="7" android:rotation="210" android:scaleX="0.4" android:scaleY="0.4">
+            <path android:fillColor="#FFFFFF" android:strokeColor="#FFFFFF" android:strokeWidth="8" android:strokeLineJoin="round" android:pathData="M62,0L0,104L40,104L28,190L112,70L70,70L96,0Z" />
+        </group>
+        <group android:pivotX="56" android:pivotY="95" android:translateX="124" android:translateY="7" android:rotation="-210" android:scaleX="-0.4" android:scaleY="0.4">
+            <path android:fillColor="#FFFFFF" android:strokeColor="#FFFFFF" android:strokeWidth="8" android:strokeLineJoin="round" android:pathData="M62,0L0,104L40,104L28,190L112,70L70,70L96,0Z" />
+        </group>
+    </group>
+    </group>
 </vector>

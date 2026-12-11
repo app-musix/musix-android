@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
@@ -18,6 +19,8 @@ import musix.android.MusixApp
 import musix.android.R
 import musix.android.Settings
 import musix.android.system.BluetoothSwitch
+import musix.android.media.MediaBus
+import musix.android.media.MediaService
 import musix.android.update.Updater
 import musix.android.web.AndroidBridge
 import musix.android.web.CookieSync
@@ -44,9 +47,19 @@ class MainActivity : Activity() {
             if (web.canGoBack()) web.goBack() else moveTaskToBack(true)
         }
         if (settings.localUrl.isEmpty() || intent.action == ACTION_SETTINGS) openSettings()
-        if (settings.autoConnect && !BluetoothSwitch.hasPermission(this)) {
-            requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), 0)
+        MediaBus.sink = { action, seek ->
+            val arg = seek?.toString() ?: "null"
+            runOnUiThread {
+                web.evaluateJavascript("window.__musixMediaAction&&window.__musixMediaAction('$action',$arg)", null)
+            }
         }
+        val missing = buildList {
+            if (settings.autoConnect && !BluetoothSwitch.hasPermission(this@MainActivity)) add(Manifest.permission.BLUETOOTH_CONNECT)
+            if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                add(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+        if (missing.isNotEmpty()) requestPermissions(missing.toTypedArray(), 0)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -66,9 +79,13 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        MediaBus.sink = null
+        MediaService.stop(applicationContext)
         web.destroy()
         super.onDestroy()
     }
+
+    private val mediaSessionScript by lazy { assets.open("mediasession.js").bufferedReader().readText() }
 
     @SuppressLint("SetJavaScriptEnabled")
     private fun setUpWebView() {
@@ -81,10 +98,18 @@ class MainActivity : Activity() {
             userAgentString += " MusixAndroid/${BuildConfig.VERSION_NAME}"
         }
         web.addJavascriptInterface(
-            AndroidBridge(Settings(this), BuildConfig.VERSION_NAME, Updater(applicationContext, BuildConfig.VERSION_NAME)) { runOnUiThread { connection.recheck() } },
+            AndroidBridge(applicationContext, Settings(this), BuildConfig.VERSION_NAME, Updater(applicationContext, BuildConfig.VERSION_NAME)) { runOnUiThread { connection.recheck() } },
             "MusixAndroid",
         )
         web.webViewClient = object : WebViewClient() {
+            override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
+                view.evaluateJavascript(mediaSessionScript, null)
+            }
+
+            override fun onPageFinished(view: WebView, url: String?) {
+                view.evaluateJavascript(mediaSessionScript, null)
+            }
+
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
                 openOutside(request.url)
 

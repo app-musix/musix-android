@@ -2,6 +2,10 @@
 
 A versão fica em `gradle.properties` (`musixVersion`), fonte única. Toda entrega publicada sobe a versão; o Android só atualiza por cima se o número crescer.
 
+## 0.4.0 (2026-12-11)
+
+- Controles de mídia nativos: notificação e tela de bloqueio com capa, título, anterior, play/pause, próxima e barra de posição; botões do fone e do carro; pausa ao desconectar o fone. O som continua saindo do cliente web, e o app só mostra e comanda a reprodução. O Android pede a permissão de notificações na primeira abertura.
+
 ## 0.3.1 (2026-12-11)
 
 - Os endereços entram no backup do Android (conta Google do próprio usuário) e voltam depois de reinstalar o app ou trocar de aparelho. Atualizar por cima já mantinha tudo. Só os ajustes entram, o login do cliente não.

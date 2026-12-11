@@ -1,6 +1,9 @@
 package musix.android.web
 
+import android.content.Context
 import android.webkit.JavascriptInterface
+import musix.android.media.MediaService
+import musix.android.media.MediaState
 import musix.android.Settings
 import musix.android.net.ConnectionRules
 import musix.android.net.Reachability
@@ -15,6 +18,7 @@ import kotlin.concurrent.thread
  * Os métodos rodam em thread própria do WebView e devolvem JSON em texto.
  */
 class AndroidBridge(
+    private val context: Context,
     private val settings: Settings,
     private val version: String,
     private val updater: Updater,
@@ -76,6 +80,12 @@ class AndroidBridge(
     /** {"state":"idle|checking|latest|available|needs_permission|downloading|ready|error", "version", "progress", "message"} */
     @JavascriptInterface
     fun getUpdateState(): String = updater.stateJson()
+
+    /** Estado do player vindo de navigator.mediaSession (ver assets/mediasession.js). */
+    @JavascriptInterface
+    fun mediaUpdate(json: String) {
+        MediaState.fromJson(json)?.let { MediaService.update(context, it) }
+    }
 
     private fun status(url: String) = when {
         url.isEmpty() -> "unset"

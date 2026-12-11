@@ -70,9 +70,9 @@ jobs:
           aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
           apk="musix-${{ steps.plan.outputs.version }}.apk"
           badging=$("$aapt2" dump badging "$apk")
-          echo "$badging" | grep -q "name='musix.android'" || { echo "::error::applicationId errado"; exit 1; }
-          echo "$badging" | grep -q "application-label:'MUSIX'" || { echo "::error::nome do app errado"; exit 1; }
-          echo "$badging" | grep -q "ic_launcher.xml" || { echo "::error::ícone adaptativo ausente"; exit 1; }
+          grep -q "name='musix.android'" <<<"$badging" || { echo "::error::applicationId errado"; exit 1; }
+          grep -q "application-label:'MUSIX'" <<<"$badging" || { echo "::error::nome do app errado"; exit 1; }
+          grep -q "ic_launcher.xml" <<<"$badging" || { echo "::error::ícone adaptativo ausente"; exit 1; }
           apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
           "$apksigner" verify "$apk"
           sha256sum "$apk" > "$apk.sha256"

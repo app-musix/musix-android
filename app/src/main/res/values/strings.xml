@@ -27,4 +27,6 @@
     <string name="play">Tocar</string>
     <string name="pause">Pausar</string>
     <string name="next">Próxima</string>
+    <string name="shortcut_resume">Continuar tocando</string>
+    <string name="shortcut_favorites">Favoritas</string>
 </resources>

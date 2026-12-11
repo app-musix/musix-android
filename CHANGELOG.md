@@ -2,6 +2,10 @@
 
 A versão fica em `gradle.properties` (`musixVersion`), fonte única. Toda entrega publicada sobe a versão; o Android só atualiza por cima se o número crescer.
 
+## 0.5.0 (2026-12-11)
+
+- Atalhos ao segurar o ícone: **Continuar tocando** (retoma a fila de onde parou), **Favoritas** e **Ajustes**. Com o servidor 3.43.0 ou mais novo, o MUSIX também retoma a música do ponto em que estava quando o app foi fechado.
+
 ## 0.4.0 (2026-12-11)
 
 - Controles de mídia nativos: notificação e tela de bloqueio com capa, título, anterior, play/pause, próxima e barra de posição; botões do fone e do carro; pausa ao desconectar o fone. O som continua saindo do cliente web, e o app só mostra e comanda a reprodução. O Android pede a permissão de notificações na primeira abertura.

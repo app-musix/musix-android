@@ -72,7 +72,12 @@ jobs:
           badging=$("$aapt2" dump badging "$apk")
           grep -q "name='musix.android'" <<<"$badging" || { echo "::error::applicationId errado"; exit 1; }
           grep -q "application-label:'MUSIX'" <<<"$badging" || { echo "::error::nome do app errado"; exit 1; }
-          grep -q "ic_launcher.xml" <<<"$badging" || { echo "::error::ícone adaptativo ausente"; exit 1; }
+          # O release encurta os nomes dos recursos (res/E4.xml), então lemos o conteúdo do ícone.
+          icon=$(sed -n "s/^application-icon-160:'\(.*\)'/\1/p" <<<"$badging")
+          tree=$("$aapt2" dump xmltree --file "$icon" "$apk")
+          for part in adaptive-icon background foreground monochrome; do
+            grep -q "E: $part" <<<"$tree" || { echo "::error::ícone sem $part"; exit 1; }
+          done
           apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
           "$apksigner" verify "$apk"
           sha256sum "$apk" > "$apk.sha256"

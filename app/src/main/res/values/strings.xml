@@ -2,6 +2,8 @@
 <resources>
     <string name="app_name">MUSIX</string>
     <string name="settings_title">Ajustes do app</string>
+    <string name="section_addresses">Endereços do servidor</string>
+    <string name="section_connection">Conexão</string>
     <string name="local_url_label">Endereço em casa</string>
     <string name="vpn_url_label">Endereço pela VPN (Tailscale)</string>
     <string name="url_hint">http://endereco:porta</string>

@@ -4,6 +4,7 @@ import android.webkit.JavascriptInterface
 import musix.android.Settings
 import musix.android.net.ConnectionRules
 import musix.android.net.Reachability
+import musix.android.update.Updater
 import org.json.JSONObject
 import kotlin.concurrent.thread
 
@@ -16,6 +17,7 @@ import kotlin.concurrent.thread
 class AndroidBridge(
     private val settings: Settings,
     private val version: String,
+    private val updater: Updater,
     private val onChanged: () -> Unit,
 ) {
     @Volatile private var testResult: String = ""
@@ -62,6 +64,18 @@ class AndroidBridge(
     /** Vazio enquanto testa; depois {"local":"ok|down|unset","vpn":"ok|down|unset"}. */
     @JavascriptInterface
     fun getTestResult(): String = testResult
+
+    /** Consulta o último Release; acompanhe com [getUpdateState]. */
+    @JavascriptInterface
+    fun checkUpdate() = updater.check()
+
+    /** Baixa, confere o SHA-256 e abre o instalador do Android. */
+    @JavascriptInterface
+    fun installUpdate() = updater.install()
+
+    /** {"state":"idle|checking|latest|available|needs_permission|downloading|ready|error", "version", "progress", "message"} */
+    @JavascriptInterface
+    fun getUpdateState(): String = updater.stateJson()
 
     private fun status(url: String) = when {
         url.isEmpty() -> "unset"

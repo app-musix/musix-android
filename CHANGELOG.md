@@ -2,6 +2,10 @@
 
 A versão fica em `gradle.properties` (`musixVersion`), fonte única. Toda entrega publicada sobe a versão; o Android só atualiza por cima se o número crescer.
 
+## 0.3.0 (2026-12-11)
+
+- Atualização pelo próprio app: a aba "Android app" mostra quando há versão nova, baixa o APK do GitHub, confere o SHA-256 e abre o instalador do Android (que pede a confirmação). Na primeira vez o Android pede para permitir a instalação de apps pelo MUSIX.
+
 ## 0.2.0 (2026-12-11)
 
 - Os ajustes do app agora aparecem dentro das configurações do MUSIX (aba "Android app", logo abaixo de Accounts), por uma ponte `window.MusixAndroid`. A tela nativa continua como reserva quando o servidor não responde. Exige o servidor 3.40.0 ou mais novo para mostrar a aba.

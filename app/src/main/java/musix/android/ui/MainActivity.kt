@@ -18,6 +18,7 @@ import musix.android.MusixApp
 import musix.android.R
 import musix.android.Settings
 import musix.android.system.BluetoothSwitch
+import musix.android.update.Updater
 import musix.android.web.AndroidBridge
 import musix.android.web.CookieSync
 
@@ -80,7 +81,7 @@ class MainActivity : Activity() {
             userAgentString += " MusixAndroid/${BuildConfig.VERSION_NAME}"
         }
         web.addJavascriptInterface(
-            AndroidBridge(Settings(this), BuildConfig.VERSION_NAME) { runOnUiThread { connection.recheck() } },
+            AndroidBridge(Settings(this), BuildConfig.VERSION_NAME, Updater(applicationContext, BuildConfig.VERSION_NAME)) { runOnUiThread { connection.recheck() } },
             "MusixAndroid",
         )
         web.webViewClient = object : WebViewClient() {

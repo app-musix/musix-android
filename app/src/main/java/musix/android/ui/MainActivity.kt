@@ -18,6 +18,7 @@ import musix.android.MusixApp
 import musix.android.R
 import musix.android.Settings
 import musix.android.system.BluetoothSwitch
+import musix.android.web.AndroidBridge
 import musix.android.web.CookieSync
 
 /** Casca: mostra o cliente web do servidor e acompanha o endereço escolhido. */
@@ -78,6 +79,10 @@ class MainActivity : Activity() {
             setSupportZoom(false)
             userAgentString += " MusixAndroid/${BuildConfig.VERSION_NAME}"
         }
+        web.addJavascriptInterface(
+            AndroidBridge(Settings(this), BuildConfig.VERSION_NAME) { runOnUiThread { connection.recheck() } },
+            "MusixAndroid",
+        )
         web.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
                 openOutside(request.url)

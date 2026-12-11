@@ -21,4 +21,5 @@ App Android nativo e fino (Kotlin, minSdk 33, targetSdk 32 de propósito) que mo
 - Branch + PR; nunca push em `main`. Todo PR que muda o contrato com o cliente atualiza `projetos/musix-paridade.md` no cérebro.
 - Toda entrega publicada sobe `musixVersion` (o CI recusa versão menor que a última) e ganha seção no `CHANGELOG.md`.
 - PRs e issues só neste repositório (`gh ... --repo app-musix/musix-android`).
+- Os endereços ficam nas preferências `musix` do aparelho e entram no backup do Android da conta Google do usuário (`data_extraction_rules.xml`), só eles; nunca no repositório.
 - Sem segredos no repo; chave de assinatura só nos secrets do GitHub.

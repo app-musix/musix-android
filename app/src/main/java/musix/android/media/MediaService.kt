@@ -24,6 +24,7 @@ import android.os.SystemClock
 import android.webkit.CookieManager
 import musix.android.R
 import musix.android.ui.MainActivity
+import musix.android.widget.MusixWidget
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.concurrent.thread
@@ -83,6 +84,11 @@ class MediaService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action != null && !current.hasTrack) {
+            // Comando do widget com o app já fechado: não há o que comandar; o widget volta ao estado parado.
+            stopSelf()
+            return START_NOT_STICKY
+        }
         when (intent?.action) {
             ACTION_PLAY_PAUSE -> MediaBus.send(if (current.playing) "pause" else "play")
             ACTION_NEXT -> MediaBus.send("nexttrack")
@@ -96,6 +102,7 @@ class MediaService : Service() {
 
     override fun onDestroy() {
         instance = null
+        MusixWidget.refresh(this, MediaState(), null)
         runCatching { unregisterReceiver(noisy) }
         session.isActive = false
         session.release()
@@ -135,6 +142,7 @@ class MediaService : Service() {
                 .build(),
         )
         notifications.notify(NOTIFICATION_ID, buildNotification())
+        MusixWidget.refresh(this, s, artwork)
     }
 
     private fun buildNotification(): Notification {
@@ -223,9 +231,9 @@ class MediaService : Service() {
         private const val NOTIFICATION_ID = 1
         private const val DEFAULT_ART_PX = 512
         private val CUSTOM_ACTIONS = setOf("favorite", "repeat", "shuffle")
-        private const val ACTION_PLAY_PAUSE = "musix.android.PLAY_PAUSE"
-        private const val ACTION_NEXT = "musix.android.NEXT"
-        private const val ACTION_PREVIOUS = "musix.android.PREVIOUS"
+        const val ACTION_PLAY_PAUSE = "musix.android.PLAY_PAUSE"
+        const val ACTION_NEXT = "musix.android.NEXT"
+        const val ACTION_PREVIOUS = "musix.android.PREVIOUS"
 
         @Volatile private var current = MediaState()
         @Volatile private var instance: MediaService? = null

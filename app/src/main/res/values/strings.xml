@@ -29,4 +29,10 @@
     <string name="next">Próxima</string>
     <string name="shortcut_resume">Continuar tocando</string>
     <string name="shortcut_favorites">Favoritas</string>
+    <string name="favorite">Favoritar</string>
+    <string name="unfavorite">Tirar das favoritas</string>
+    <string name="repeat_off">Repetir: desligado</string>
+    <string name="repeat_all">Repetir: a fila</string>
+    <string name="repeat_one">Repetir: esta faixa</string>
+    <string name="shuffle">Aleatório</string>
 </resources>

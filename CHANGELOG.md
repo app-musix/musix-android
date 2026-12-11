@@ -2,6 +2,10 @@
 
 A versão fica em `gradle.properties` (`musixVersion`), fonte única. Toda entrega publicada sobe a versão; o Android só atualiza por cima se o número crescer.
 
+## 0.2.0 (2026-12-11)
+
+- Os ajustes do app agora aparecem dentro das configurações do MUSIX (aba "Android app", logo abaixo de Accounts), por uma ponte `window.MusixAndroid`. A tela nativa continua como reserva quando o servidor não responde. Exige o servidor 3.40.0 ou mais novo para mostrar a aba.
+
 ## 0.1.0 (2026-12-11)
 
 Primeira versão: casca do MUSIX para o Galaxy Tab S6 Lite.

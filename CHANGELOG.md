@@ -2,6 +2,10 @@
 
 A versão fica em `gradle.properties` (`musixVersion`), fonte única. Toda entrega publicada sobe a versão; o Android só atualiza por cima se o número crescer.
 
+## 0.10.1 (2026-12-12)
+
+- **Corrigido:** ao voltar para o Wi-Fi de casa com a VPN ligada pelo app, a VPN não desligava. O teste do endereço de casa passava pela própria VPN e falhava, então o app achava que ainda estava fora. Agora, com Wi-Fi disponível, o endereço de casa é testado pelo Wi-Fi, fora da VPN; respondendo, o app usa o endereço local e desliga a VPN que ele mesmo ligou.
+
 ## 0.10.0 (2026-12-12)
 
 - **Tela "sem servidor" nova**, no estilo do MUSIX, no lugar do aviso simples: grelha, microfone com os raios rosa e o mini-jogo **Eco** (toque quando a onda que sai do microfone passar pelo anel; o recorde fica no aparelho). Continua tentando sozinha e tem "Tentar de novo" e "Ajustes". É a mesma página do desktop e do iPhone (`assets/offline.html`). Escondida, a animação para.

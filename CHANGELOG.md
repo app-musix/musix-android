@@ -2,6 +2,10 @@
 
 A versão fica em `gradle.properties` (`musixVersion`), fonte única. Toda entrega publicada sobe a versão; o Android só atualiza por cima se o número crescer.
 
+## 0.10.0 (2026-12-12)
+
+- **Tela "sem servidor" nova**, no estilo do MUSIX, no lugar do aviso simples: grelha, microfone com os raios rosa e o mini-jogo **Eco** (toque quando a onda que sai do microfone passar pelo anel; o recorde fica no aparelho). Continua tentando sozinha e tem "Tentar de novo" e "Ajustes". É a mesma página do desktop e do iPhone (`assets/offline.html`). Escondida, a animação para.
+
 ## 0.9.0 (2026-12-11)
 
 - **Protetor de tela** para o tablet no suporte carregando: capa grande, faixa e artista sobre fundo escuro, com um deslocamento lento para não marcar a tela. Ativar em Configurações > Tela > Protetor de tela > MUSIX.

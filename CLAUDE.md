@@ -6,6 +6,7 @@ App Android nativo e fino (Kotlin, minSdk 33, targetSdk 32 de propósito) que mo
 - Preciso de... → Comece por
 - Escolha de endereço, VPN, Bluetooth → `net/ConnectionRules.kt` (regras puras, com teste) e `net/ConnectionManager.kt`
 - Tela principal e WebView → `ui/MainActivity.kt`
+- Tela "sem servidor" com o mini-jogo (igual no desktop e iOS) → `assets/offline.html`
 - Ajustes → `ui/SettingsActivity.kt`, `res/layout/activity_settings.xml`
 - Versão → `gradle.properties` (`musixVersion`, fonte única) e `CHANGELOG.md`
 - Build e Release → `.github/workflows/build.yml`

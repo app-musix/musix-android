@@ -20,8 +20,6 @@
     <string name="reachable">respondeu</string>
     <string name="unreachable">não respondeu</string>
     <string name="not_set">sem endereço</string>
-    <string name="connecting">Procurando o servidor do MUSIX…</string>
-    <string name="retry">Tentar de novo</string>
     <string name="playback_channel">Reprodução</string>
     <string name="previous">Anterior</string>
     <string name="play">Tocar</string>

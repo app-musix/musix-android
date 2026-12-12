@@ -2,6 +2,11 @@
 
 A versão fica em `gradle.properties` (`musixVersion`), fonte única. Toda entrega publicada sobe a versão; o Android só atualiza por cima se o número crescer.
 
+## 0.8.0 (2026-12-11)
+
+- **Botão nas Configurações rápidas** (puxe a barra de cima > editar > MUSIX): toca e pausa, fica aceso enquanto toca e mostra a faixa. Com o app fechado, abre o MUSIX e continua de onde parou.
+- Novo atalho ao segurar o ícone: **Aleatório** (embaralha a fila e toca).
+
 ## 0.7.0 (2026-12-11)
 
 - **Widget de mini player** na tela inicial (segure a tela inicial > Widgets > MUSIX). Pequeno: capa, faixa e anterior/tocar/próxima. Aumentando a altura, fica grande com capa maior e artista. Com o app fechado, o play abre o MUSIX e continua de onde parou.

@@ -39,6 +39,7 @@ class MediaService : Service() {
     private lateinit var notifications: NotificationManager
     private var artworkUrl = ""
     private var artwork: Bitmap? = null
+    private var tilePlaying: Boolean? = null
 
     /** Capa para faixas sem capa: o logo do MUSIX sobre #111 (o sistema tira as cores do player dela). */
     private val defaultArtwork: Bitmap by lazy {
@@ -103,6 +104,7 @@ class MediaService : Service() {
     override fun onDestroy() {
         instance = null
         MusixWidget.refresh(this, MediaState(), null)
+        PlayTileService.refresh(this)
         runCatching { unregisterReceiver(noisy) }
         session.isActive = false
         session.release()
@@ -143,6 +145,10 @@ class MediaService : Service() {
         )
         notifications.notify(NOTIFICATION_ID, buildNotification())
         MusixWidget.refresh(this, s, artwork)
+        if (s.playing != tilePlaying) {
+            tilePlaying = s.playing
+            PlayTileService.refresh(this)
+        }
     }
 
     private fun buildNotification(): Notification {
@@ -236,6 +242,9 @@ class MediaService : Service() {
         const val ACTION_PREVIOUS = "musix.android.PREVIOUS"
 
         @Volatile private var current = MediaState()
+
+        /** O que está tocando agora (vazio com o app fechado). */
+        val state: MediaState get() = if (instance != null) current else MediaState()
         @Volatile private var instance: MediaService? = null
 
         /** Chamado pela ponte a cada mudança de faixa, estado ou posição. */

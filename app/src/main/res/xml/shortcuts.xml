@@ -12,6 +12,16 @@
     </shortcut>
     <shortcut
         android:enabled="true"
+        android:icon="@drawable/ic_shortcut_shuffle"
+        android:shortcutId="shuffle"
+        android:shortcutShortLabel="@string/shuffle">
+        <intent
+            android:action="musix.android.SHUFFLE"
+            android:targetClass="musix.android.ui.MainActivity"
+            android:targetPackage="musix.android" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
         android:icon="@drawable/ic_shortcut_favorite"
         android:shortcutId="favorites"
         android:shortcutShortLabel="@string/shortcut_favorites">

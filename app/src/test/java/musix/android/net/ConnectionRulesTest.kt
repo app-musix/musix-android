@@ -52,6 +52,15 @@ class ConnectionRulesTest {
     }
 
     @Test
+    fun keepsCheckingOnVpnWhileWifiIsAvailable() {
+        val vpn = Decision(Target.VPN)
+        assertEquals(true, ConnectionRules.keepChecking(vpn, wifiAvailable = true))
+        assertEquals(false, ConnectionRules.keepChecking(vpn, wifiAvailable = false))
+        assertEquals(true, ConnectionRules.keepChecking(Decision(null), wifiAvailable = false))
+        assertEquals(false, ConnectionRules.keepChecking(Decision(Target.LOCAL), wifiAvailable = true))
+    }
+
+    @Test
     fun switchOffNeverTouchesVpnOrBluetooth() {
         assertEquals(Decision(null), ConnectionRules.decide(leftHome.copy(autoConnect = false)))
     }

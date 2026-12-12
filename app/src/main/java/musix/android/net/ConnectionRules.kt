@@ -34,6 +34,13 @@ object ConnectionRules {
         return Decision(null, connectVpn = s.autoConnect && !s.vpnActive, enableBluetooth = away)
     }
 
+    /**
+     * Sem endereço, ou na VPN com Wi-Fi disponível (talvez seja o de casa e o primeiro teste tenha
+     * falhado com a rede ainda subindo), continua testando; senão ficaria preso na VPN.
+     */
+    fun keepChecking(decision: Decision, wifiAvailable: Boolean): Boolean =
+        decision.target == null || (decision.target == Target.VPN && wifiAvailable)
+
     fun retryDelaySeconds(attempt: Int): Long =
         retryDelaysSeconds.getOrElse(attempt) { STEADY_RETRY_SECONDS }
 

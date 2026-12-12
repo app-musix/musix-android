@@ -88,11 +88,12 @@ class ConnectionManager(private val context: Context, private val settings: Sett
         if (listener == null) return
         val local = settings.localUrl
         val vpn = settings.vpnUrl
-        // Com o Wi-Fi disponível o servidor de casa é testado POR ELE, fora da VPN: com a VPN ligada
-        // o IP local pode não responder pelo túnel e o app nunca saberia que voltou para casa.
+        // Rota padrão primeiro: a VPN só leva o tráfego dela, o IP de casa sai pelo Wi-Fi. Depois, preso
+        // ao Wi-Fi, para o caso de a VPN cobrir o IP local. (Com VPN não "contornável" o Android recusa
+        // o socket preso à rede, por isso o teste preso nunca pode ser o único.)
         val wifi = wifiNetworks.toList()
         val localProbe = CompletableFuture.supplyAsync {
-            if (wifi.isEmpty()) Reachability.isReachable(local) else wifi.any { Reachability.isReachable(local, it) }
+            Reachability.isReachable(local) || wifi.any { Reachability.isReachable(local, it) }
         }
         val vpnReachable = Reachability.isReachable(vpn)
         val situation = ConnectionRules.Situation(

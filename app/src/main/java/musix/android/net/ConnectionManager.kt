@@ -118,9 +118,14 @@ class ConnectionManager(private val context: Context, private val settings: Sett
 
     private fun apply(decision: ConnectionRules.Decision) {
         if (decision.connectVpn && Tailscale.connect(context)) settings.vpnStartedByApp = true
-        if (decision.disconnectVpn) Tailscale.disconnect(context)
+        if (decision.disconnectVpn) {
+            Tailscale.disconnect(context)
+            // Confirma depois: se a VPN não caiu, o próximo teste manda desligar de novo.
+            schedule(TimeUnit.SECONDS.toMillis(DISCONNECT_CHECK_S))
+        }
         if (decision.target == ConnectionRules.Target.LOCAL) {
-            settings.vpnStartedByApp = false
+            // Só esquece que ligamos a VPN quando ela de fato caiu; senão nunca mais tentaríamos desligar.
+            if (!isVpnActive()) settings.vpnStartedByApp = false
             bluetoothRequested = false
         }
         // Uma vez por saída de casa: se a pessoa desligar o Bluetooth, o app não insiste.
@@ -133,5 +138,6 @@ class ConnectionManager(private val context: Context, private val settings: Sett
     private companion object {
         const val TAG = "MusixConnection"
         const val DEBOUNCE_MS = 1000L
+        const val DISCONNECT_CHECK_S = 4L
     }
 }

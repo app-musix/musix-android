@@ -28,7 +28,7 @@ import musix.android.web.CookieSync
 /** Casca: mostra o cliente web do servidor e acompanha o endereço escolhido. */
 class MainActivity : Activity() {
     private lateinit var web: WebView
-    private lateinit var offline: View
+    private lateinit var offline: WebView
     private val settings by lazy { Settings(this) }
     private val connection get() = (application as MusixApp).connection
 
@@ -41,8 +41,7 @@ class MainActivity : Activity() {
         web = findViewById(R.id.web)
         offline = findViewById(R.id.offline)
         setUpWebView()
-        findViewById<View>(R.id.retry).setOnClickListener { connection.recheck() }
-        findViewById<View>(R.id.settings).setOnClickListener { openSettings() }
+        setUpOffline()
         onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) {
             if (web.canGoBack()) web.goBack() else moveTaskToBack(true)
         }
@@ -103,6 +102,7 @@ class MainActivity : Activity() {
         MediaBus.sink = null
         MediaService.stop(applicationContext)
         web.destroy()
+        offline.destroy()
         super.onDestroy()
     }
 
@@ -137,20 +137,49 @@ class MainActivity : Activity() {
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                 if (!request.isForMainFrame) return
                 loadedBase = null
-                offline.visibility = View.VISIBLE
+                showOffline(true)
                 connection.recheck(RELOAD_DELAY_MS)
             }
         }
+    }
+
+    /** Tela "sem servidor": página local com o mini-jogo. Os botões chamam musix://retry e musix://settings. */
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun setUpOffline() {
+        offline.setBackgroundColor(getColor(R.color.background))
+        offline.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            setSupportZoom(false)
+        }
+        offline.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                if (request.url.scheme != "musix") return true
+                when (request.url.host) {
+                    "retry" -> connection.recheck()
+                    "settings" -> openSettings()
+                }
+                return true
+            }
+        }
+        offline.loadUrl(OFFLINE_PAGE)
+    }
+
+    /** Mostra ou esconde a tela "sem servidor"; escondida, a animação do jogo para (economiza bateria). */
+    private fun showOffline(show: Boolean) {
+        if (show == (offline.visibility == View.VISIBLE)) return
+        offline.visibility = if (show) View.VISIBLE else View.GONE
+        if (show) offline.onResume() else offline.onPause()
     }
 
     private fun showServer(url: String?) {
         val current = loadedBase
         if (url == null) {
             // Com a página já aberta não a cobrimos: a música pode seguir pelo buffer.
-            if (current == null) offline.visibility = View.VISIBLE
+            if (current == null) showOffline(true)
             return
         }
-        offline.visibility = View.GONE
+        showOffline(false)
         if (url == current) return
         val path = if (current != null) web.url?.removePrefix(current).orEmpty() else ""
         if (current != null) CookieSync.copy(current, url)
@@ -173,6 +202,7 @@ class MainActivity : Activity() {
 
     private companion object {
         const val RELOAD_DELAY_MS = 2000L
+        const val OFFLINE_PAGE = "file:///android_asset/offline.html"
         const val ACTION_SETTINGS = "musix.android.SETTINGS"
         const val ACTION_RESUME = "musix.android.RESUME"
         const val ACTION_FAVORITES = "musix.android.FAVORITES"

@@ -2,6 +2,10 @@
 
 A versão fica em `gradle.properties` (`musixVersion`), fonte única. Toda entrega publicada sobe a versão; o Android só atualiza por cima se o número crescer.
 
+## 0.10.3 (2026-12-12)
+
+- **Corrigido:** a VPN seguia ligada ao voltar para casa. Se o primeiro teste do endereço de casa falhasse (Wi-Fi ainda subindo), o app escolhia a VPN e nunca testava de novo. Agora, enquanto estiver na VPN com Wi-Fi disponível, repete o teste (1, 2, 4, 8, depois a cada 15 s) e desliga a VPN quando o endereço de casa responder.
+
 ## 0.10.2 (2026-12-12)
 
 - **Muda a regra (pedido do Rodrigo):** em casa, com o servidor local respondendo pelo Wi-Fi, o app desliga a VPN mesmo que ela tenha sido ligada à mão. Antes só desligava a que ele mesmo ligou, e uma VPN ligada fora do app ficava para sempre. A chave "Ligar VPN e Bluetooth ao sair do Wi-Fi" desligada continua não mexendo em nada.

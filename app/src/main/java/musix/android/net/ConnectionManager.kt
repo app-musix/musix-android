@@ -113,7 +113,7 @@ class ConnectionManager(private val context: Context, private val settings: Sett
             null -> null
         }
         main.post { listener?.onServer(url) }
-        if (url == null) schedule(TimeUnit.SECONDS.toMillis(ConnectionRules.retryDelaySeconds(attempt++)))
+        if (ConnectionRules.keepChecking(decision, situation.wifiAvailable)) schedule(TimeUnit.SECONDS.toMillis(ConnectionRules.retryDelaySeconds(attempt++)))
     }
 
     private fun apply(decision: ConnectionRules.Decision) {

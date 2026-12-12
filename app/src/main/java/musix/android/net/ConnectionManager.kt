@@ -88,13 +88,18 @@ class ConnectionManager(private val context: Context, private val settings: Sett
         if (listener == null) return
         val local = settings.localUrl
         val vpn = settings.vpnUrl
-        val localProbe = CompletableFuture.supplyAsync { Reachability.isReachable(local) }
+        // Com o Wi-Fi disponível o servidor de casa é testado POR ELE, fora da VPN: com a VPN ligada
+        // o IP local pode não responder pelo túnel e o app nunca saberia que voltou para casa.
+        val wifi = wifiNetworks.toList()
+        val localProbe = CompletableFuture.supplyAsync {
+            if (wifi.isEmpty()) Reachability.isReachable(local) else wifi.any { Reachability.isReachable(local, it) }
+        }
         val vpnReachable = Reachability.isReachable(vpn)
         val situation = ConnectionRules.Situation(
             localReachable = localProbe.join(),
             vpnReachable = vpnReachable,
             vpnActive = isVpnActive(),
-            wifiAvailable = wifiNetworks.isNotEmpty(),
+            wifiAvailable = wifi.isNotEmpty(),
             vpnStartedByApp = settings.vpnStartedByApp,
             autoConnect = settings.autoConnect && vpn.isNotEmpty(),
         )

@@ -35,4 +35,7 @@
     <string name="repeat_all">Repetir: a fila</string>
     <string name="repeat_one">Repetir: esta faixa</string>
     <string name="shuffle">Aleatório</string>
+    <string name="widget_name">MUSIX</string>
+    <string name="widget_description">Mini player: capa, faixa e controles.</string>
+    <string name="widget_idle">Toque para continuar tocando</string>
 </resources>

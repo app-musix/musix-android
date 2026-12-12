@@ -4,6 +4,7 @@ A versão fica em `gradle.properties` (`musixVersion`), fonte única. Toda entre
 
 ## 0.10.2 (2026-12-12)
 
+- **Muda a regra (pedido do Rodrigo):** em casa, com o servidor local respondendo pelo Wi-Fi, o app desliga a VPN mesmo que ela tenha sido ligada à mão. Antes só desligava a que ele mesmo ligou, e uma VPN ligada fora do app ficava para sempre. A chave "Ligar VPN e Bluetooth ao sair do Wi-Fi" desligada continua não mexendo em nada.
 - **Corrigido:** a VPN continuava ligada em casa. O app esquecia que tinha ligado a VPN assim que mandava desligar, mesmo sem a VPN cair; se o primeiro pedido falhasse, nunca tentava de novo. Agora só esquece quando a VPN realmente caiu, confere 4 segundos depois e repete o pedido de desligar enquanto ela estiver ligada.
 
 ## 0.10.1 (2026-12-12)

@@ -27,7 +27,7 @@ object ConnectionRules {
 
     fun decide(s: Situation): Decision {
         if (s.localReachable) {
-            return Decision(Target.LOCAL, disconnectVpn = s.autoConnect && s.vpnStartedByApp && s.vpnActive)
+            return Decision(Target.LOCAL, disconnectVpn = s.autoConnect && s.vpnActive)
         }
         val away = s.autoConnect && !s.wifiAvailable
         if (s.vpnReachable) return Decision(Target.VPN, enableBluetooth = away)

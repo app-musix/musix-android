@@ -2,6 +2,10 @@
 
 A versão fica em `gradle.properties` (`musixVersion`), fonte única. Toda entrega publicada sobe a versão; o Android só atualiza por cima se o número crescer.
 
+## 0.9.0 (2026-12-11)
+
+- **Protetor de tela** para o tablet no suporte carregando: capa grande, faixa e artista sobre fundo escuro, com um deslocamento lento para não marcar a tela. Ativar em Configurações > Tela > Protetor de tela > MUSIX.
+
 ## 0.8.0 (2026-12-11)
 
 - **Botão nas Configurações rápidas** (puxe a barra de cima > editar > MUSIX): toca e pausa, fica aceso enquanto toca e mostra a faixa. Com o app fechado, abre o MUSIX e continua de onde parou.

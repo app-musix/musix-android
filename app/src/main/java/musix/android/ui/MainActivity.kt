@@ -74,6 +74,7 @@ class MainActivity : Activity() {
         when (intent.action) {
             ACTION_RESUME -> shellCommand("resume()")
             ACTION_FAVORITES -> shellCommand("open('/favorites/tracks')")
+            ACTION_SHUFFLE -> shellCommand("shuffle()")
         }
     }
 
@@ -175,6 +176,7 @@ class MainActivity : Activity() {
         const val ACTION_SETTINGS = "musix.android.SETTINGS"
         const val ACTION_RESUME = "musix.android.RESUME"
         const val ACTION_FAVORITES = "musix.android.FAVORITES"
+        const val ACTION_SHUFFLE = "musix.android.SHUFFLE"
         const val SHELL_RETRIES = 30
         const val SHELL_RETRY_MS = 500L
     }

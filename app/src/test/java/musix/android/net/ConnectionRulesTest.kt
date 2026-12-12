@@ -41,13 +41,14 @@ class ConnectionRulesTest {
     }
 
     @Test
-    fun backHomeTurnsOffOnlyTheVpnTheAppStarted() {
+    fun backHomeTurnsOffTheVpnEvenIfTheUserStartedIt() {
         val back = atHome.copy(vpnActive = true)
-        assertEquals(Decision(Target.LOCAL), ConnectionRules.decide(back))
+        assertEquals(Decision(Target.LOCAL, disconnectVpn = true), ConnectionRules.decide(back))
         assertEquals(
             Decision(Target.LOCAL, disconnectVpn = true),
             ConnectionRules.decide(back.copy(vpnStartedByApp = true)),
         )
+        assertEquals(Decision(Target.LOCAL), ConnectionRules.decide(back.copy(autoConnect = false)))
     }
 
     @Test

@@ -9,7 +9,7 @@
     <string name="url_hint">http://endereco:porta</string>
     <string name="addresses_note">Os endereços ficam só neste aparelho.</string>
     <string name="auto_connect_label">Ligar VPN e Bluetooth ao sair do Wi-Fi</string>
-    <string name="auto_connect_rules">Quando o endereço de casa deixa de responder, o app liga o Tailscale e passa a usar o endereço da VPN. Sem Wi-Fi, liga também o Bluetooth.\n\n• O MUSIX precisa estar aberto na tela.\n• O Tailscale precisa estar instalado, com a conta conectada.\n• Ao voltar para casa, a VPN só é desligada se foi o app que ligou.\n• O app nunca desliga o Bluetooth.</string>
+    <string name="auto_connect_rules">Quando o endereço de casa deixa de responder, o app liga o Tailscale e passa a usar o endereço da VPN. Sem Wi-Fi, liga também o Bluetooth.\n\n• O MUSIX precisa estar aberto na tela.\n• O Tailscale precisa estar instalado, com a conta conectada.\n• Ao voltar para casa, o app desliga a VPN, mesmo que você a tenha ligado.\n• O app nunca desliga o Bluetooth.</string>
     <string name="save">Salvar</string>
     <string name="test_now">Testar agora</string>
     <string name="testing">Testando…</string>

@@ -2,6 +2,10 @@
 
 A versão fica em `gradle.properties` (`musixVersion`), fonte única. Toda entrega publicada sobe a versão; o Android só atualiza por cima se o número crescer.
 
+## 0.10.4 (2026-12-12)
+
+- **Corrigido:** a VPN não desligava em casa. Desde a 0.10.1 o endereço de casa era testado só por uma conexão presa ao Wi-Fi, e o Android recusa esse tipo de conexão quando a VPN do Tailscale está ligada; o teste falhava sempre e o app achava que não estava em casa. Agora testa primeiro pela rota normal (a VPN só leva o tráfego dela) e depois presa ao Wi-Fi. A falha do teste passa a aparecer no log (`MusixReach`).
+
 ## 0.10.3 (2026-12-12)
 
 - **Corrigido:** a VPN seguia ligada ao voltar para casa. Se o primeiro teste do endereço de casa falhasse (Wi-Fi ainda subindo), o app escolhia a VPN e nunca testava de novo. Agora, enquanto estiver na VPN com Wi-Fi disponível, repete o teste (1, 2, 4, 8, depois a cada 15 s) e desliga a VPN quando o endereço de casa responder.

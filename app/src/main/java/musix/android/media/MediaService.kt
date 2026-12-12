@@ -245,6 +245,9 @@ class MediaService : Service() {
 
         /** O que está tocando agora (vazio com o app fechado). */
         val state: MediaState get() = if (instance != null) current else MediaState()
+
+        /** A capa da faixa atual, ou o logo quando ela não tem (null com o app fechado). */
+        val cover: Bitmap? get() = instance?.let { it.artwork ?: it.defaultArtwork }
         @Volatile private var instance: MediaService? = null
 
         /** Chamado pela ponte a cada mudança de faixa, estado ou posição. */

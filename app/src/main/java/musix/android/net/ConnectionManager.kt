@@ -11,6 +11,7 @@ import android.util.Log
 import musix.android.Settings
 import musix.android.system.BluetoothSwitch
 import musix.android.system.Tailscale
+import java.net.Inet4Address
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledFuture
@@ -94,6 +95,8 @@ class ConnectionManager(private val context: Context, private val settings: Sett
         // Rota padrão primeiro quando os endereços são diferentes ou a VPN está desligada.
         // Com endereço único (Split DNS) e VPN ligada, só o teste preso ao Wi-Fi prova que estamos em casa.
         val wifi = wifiNetworks.toList()
+        val wifiSig = currentWifiSignature(wifi)
+        val onHomeWifi = wifiSig.isNotEmpty() && wifiSig == settings.homeWifiSignature
         val probeDefault = ConnectionRules.shouldProbeLocalOnDefaultRoute(sameAddress, vpnActive)
         val localProbe = CompletableFuture.supplyAsync {
             var last = if (probeDefault) Reachability.probe(local) else Reachability.ProbeResult(false)
@@ -115,8 +118,12 @@ class ConnectionManager(private val context: Context, private val settings: Sett
             wifiAvailable = wifi.isNotEmpty(),
             vpnStartedByApp = settings.vpnStartedByApp,
             autoConnect = settings.autoConnect && vpn.isNotEmpty(),
+            onHomeWifi = onHomeWifi,
         )
         val decision = ConnectionRules.decide(situation)
+        if (decision.target == ConnectionRules.Target.LOCAL && !vpnActive && wifiSig.isNotEmpty()) {
+            settings.homeWifiSignature = wifiSig
+        }
         Log.i(TAG, "$situation -> $decision")
         apply(decision)
 
@@ -144,6 +151,21 @@ class ConnectionManager(private val context: Context, private val settings: Sett
         }
         // Uma vez por saída de casa: se a pessoa desligar o Bluetooth, o app não insiste.
         if (decision.enableBluetooth && !bluetoothRequested) bluetoothRequested = BluetoothSwitch.enable(context)
+    }
+
+    private fun currentWifiSignature(wifi: List<Network>): String {
+        for (network in wifi) {
+            val props = connectivity.getLinkProperties(network) ?: continue
+            val gateways = props.routes
+                .filter { it.isDefaultRoute && it.gateway is Inet4Address }
+                .mapNotNull { it.gateway?.hostAddress }
+            val dns = props.dnsServers
+                .filterIsInstance<Inet4Address>()
+                .mapNotNull { it.hostAddress }
+            val sig = ConnectionRules.wifiSignature(gateways, dns)
+            if (sig.isNotEmpty()) return sig
+        }
+        return ""
     }
 
     private fun isVpnActive(): Boolean = connectivity.getNetworkCapabilities(connectivity.activeNetwork)

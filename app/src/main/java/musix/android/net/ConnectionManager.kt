@@ -22,8 +22,8 @@ import java.util.concurrent.TimeUnit
  */
 class ConnectionManager(private val context: Context, private val settings: Settings) {
     fun interface Listener {
-        /** url = null quando nenhum endereço responde. */
-        fun onServer(url: String?)
+        /** url = null quando nenhum endereço responde; error traz código e motivo da última falha. */
+        fun onServer(url: String?, error: String?)
     }
 
     private val connectivity = context.getSystemService(ConnectivityManager::class.java)
@@ -96,12 +96,21 @@ class ConnectionManager(private val context: Context, private val settings: Sett
         val wifi = wifiNetworks.toList()
         val probeDefault = ConnectionRules.shouldProbeLocalOnDefaultRoute(sameAddress, vpnActive)
         val localProbe = CompletableFuture.supplyAsync {
-            (probeDefault && Reachability.isReachable(local)) || wifi.any { Reachability.isReachable(local, it) }
+            var last = if (probeDefault) Reachability.probe(local) else Reachability.ProbeResult(false)
+            if (!last.ok) {
+                for (network in wifi) {
+                    val attemptResult = Reachability.probe(local, network)
+                    if (attemptResult.ok) return@supplyAsync attemptResult
+                    last = attemptResult
+                }
+            }
+            last
         }
-        val vpnReachable = if (sameAddress && !vpnActive) false else Reachability.isReachable(vpn)
+        val vpnResult = if (sameAddress && !vpnActive) null else Reachability.probe(vpn)
+        val localResult = localProbe.join()
         val situation = ConnectionRules.Situation(
-            localReachable = localProbe.join(),
-            vpnReachable = vpnReachable,
+            localReachable = localResult.ok,
+            vpnReachable = vpnResult?.ok == true,
             vpnActive = vpnActive,
             wifiAvailable = wifi.isNotEmpty(),
             vpnStartedByApp = settings.vpnStartedByApp,
@@ -116,7 +125,8 @@ class ConnectionManager(private val context: Context, private val settings: Sett
             ConnectionRules.Target.VPN -> vpn
             null -> null
         }
-        main.post { listener?.onServer(url) }
+        val error = if (url == null) vpnResult?.error ?: localResult.error else null
+        main.post { listener?.onServer(url, error) }
         if (ConnectionRules.keepChecking(decision, situation.wifiAvailable)) schedule(TimeUnit.SECONDS.toMillis(ConnectionRules.retryDelaySeconds(attempt++)))
     }
 

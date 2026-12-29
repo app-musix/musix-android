@@ -22,4 +22,9 @@ class Settings(context: Context) {
     var vpnStartedByApp: Boolean
         get() = prefs.getBoolean("vpnStartedByApp", false)
         set(value) = prefs.edit().putBoolean("vpnStartedByApp", value).apply()
+
+    /** Assinatura do Wi-Fi de casa (gateway + DNS), aprendida só no aparelho quando conecta sem VPN. */
+    var homeWifiSignature: String
+        get() = prefs.getString("homeWifiSignature", "").orEmpty()
+        set(value) = prefs.edit().putString("homeWifiSignature", value).apply()
 }

@@ -2,6 +2,10 @@
 
 A versão fica em `gradle.properties` (`musixVersion`), fonte única. Toda entrega publicada sobe a versão; o Android só atualiza por cima se o número crescer.
 
+## 0.10.7 (2026-12-29)
+
+- **Desligar VPN ao voltar para o Wi-Fi de casa (endereço único):** o app aprende automaticamente a assinatura da rede Wi-Fi de casa (gateway + DNS IPv4 via `LinkProperties`, salva só no aparelho e sem precisar de permissão de localização) quando conecta em casa sem VPN. Ao voltar para esse Wi-Fi com o Tailscale ligado, o app reconhece a rede de casa e desliga a VPN automaticamente; em qualquer outro Wi-Fi externo, mantém a VPN ligada.
+
 ## 0.10.6 (2026-12-29)
 
 - **Diagnóstico na tela "sem servidor":** exibe o código do erro e o motivo na frente (ex.: `DNS_NXDOMAIN`, `TIMEOUT`, `TLS_ERROR`, `CONN_REFUSED`, `WEB_...`) no lugar do aviso genérico.

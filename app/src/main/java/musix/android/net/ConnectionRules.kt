@@ -14,6 +14,7 @@ object ConnectionRules {
         val wifiAvailable: Boolean,
         val vpnStartedByApp: Boolean,
         val autoConnect: Boolean,
+        val onHomeWifi: Boolean = false,
     )
 
     enum class Target { LOCAL, VPN }
@@ -30,7 +31,13 @@ object ConnectionRules {
             return Decision(Target.LOCAL, disconnectVpn = s.autoConnect && s.vpnActive)
         }
         val away = s.autoConnect && !s.wifiAvailable
-        if (s.vpnReachable) return Decision(Target.VPN, enableBluetooth = away)
+        if (s.vpnReachable) {
+            return Decision(
+                Target.VPN,
+                disconnectVpn = s.autoConnect && s.vpnActive && s.onHomeWifi,
+                enableBluetooth = away,
+            )
+        }
         return Decision(null, connectVpn = s.autoConnect && !s.vpnActive, enableBluetooth = away)
     }
 
@@ -55,6 +62,14 @@ object ConnectionRules {
      */
     fun shouldProbeLocalOnDefaultRoute(sameAddress: Boolean, vpnActive: Boolean): Boolean =
         !sameAddress || !vpnActive
+
+    /** Assinatura determinística de uma rede Wi-Fi (gateway + DNS IPv4) sem precisar de permissão de GPS/SSID. */
+    fun wifiSignature(gateways: List<String>, dnsServers: List<String>): String {
+        val gw = gateways.map(String::trim).filter(String::isNotEmpty).distinct().sorted()
+        val dns = dnsServers.map(String::trim).filter(String::isNotEmpty).distinct().sorted()
+        if (gw.isEmpty() && dns.isEmpty()) return ""
+        return "gw=${gw.joinToString(",")}|dns=${dns.joinToString(",")}"
+    }
 
     fun retryDelaySeconds(attempt: Int): Long =
         retryDelaysSeconds.getOrElse(attempt) { STEADY_RETRY_SECONDS }

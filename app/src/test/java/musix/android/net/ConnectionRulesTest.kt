@@ -107,4 +107,29 @@ class ConnectionRulesTest {
             Reachability.describeError(javax.net.ssl.SSLHandshakeException("cert")),
         )
     }
+
+    @Test
+    fun returningToHomeWifiDisconnectsVpnEvenWithSingleAddress() {
+        val backOnHomeWifi = Situation(
+            localReachable = false,
+            vpnReachable = true,
+            vpnActive = true,
+            wifiAvailable = true,
+            vpnStartedByApp = true,
+            autoConnect = true,
+            onHomeWifi = true,
+        )
+        assertEquals(Decision(Target.VPN, disconnectVpn = true), ConnectionRules.decide(backOnHomeWifi))
+        assertEquals(Decision(Target.VPN, disconnectVpn = false), ConnectionRules.decide(backOnHomeWifi.copy(onHomeWifi = false)))
+        assertEquals(Decision(Target.VPN, disconnectVpn = false), ConnectionRules.decide(backOnHomeWifi.copy(autoConnect = false)))
+    }
+
+    @Test
+    fun wifiSignatureNormalizesOrderAndDeduplicates() {
+        assertEquals(
+            "gw=192.0.2.1|dns=192.0.2.10,192.0.2.11",
+            ConnectionRules.wifiSignature(listOf("192.0.2.1", " 192.0.2.1 "), listOf("192.0.2.11", "192.0.2.10")),
+        )
+        assertEquals("", ConnectionRules.wifiSignature(emptyList(), emptyList()))
+    }
 }

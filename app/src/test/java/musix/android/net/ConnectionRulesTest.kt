@@ -77,4 +77,18 @@ class ConnectionRulesTest {
         assertNull(ConnectionRules.normalizeUrl("ftp://casa"))
         assertNull(ConnectionRules.normalizeUrl("   "))
     }
+
+    @Test
+    fun singleAddressReusesLocalForVpnAndSkipsDefaultProbeWhileVpnIsActive() {
+        val single = "https://musix.example"
+        assertEquals(true, ConnectionRules.sameAddress(single, ""))
+        assertEquals(true, ConnectionRules.sameAddress(single, single))
+        assertEquals(false, ConnectionRules.sameAddress(single, "https://vpn.example"))
+        assertEquals(single, ConnectionRules.effectiveVpnUrl(single, ""))
+        assertEquals("https://vpn.example", ConnectionRules.effectiveVpnUrl(single, "https://vpn.example"))
+
+        assertEquals(true, ConnectionRules.shouldProbeLocalOnDefaultRoute(sameAddress = true, vpnActive = false))
+        assertEquals(false, ConnectionRules.shouldProbeLocalOnDefaultRoute(sameAddress = true, vpnActive = true))
+        assertEquals(true, ConnectionRules.shouldProbeLocalOnDefaultRoute(sameAddress = false, vpnActive = true))
+    }
 }

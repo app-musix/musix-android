@@ -41,6 +41,21 @@ object ConnectionRules {
     fun keepChecking(decision: Decision, wifiAvailable: Boolean): Boolean =
         decision.target == null || (decision.target == Target.VPN && wifiAvailable)
 
+    /** True quando o mesmo endereço é usado em casa e na VPN (ex.: domínio interno via Split DNS). */
+    fun sameAddress(localUrl: String, vpnUrl: String): Boolean =
+        localUrl.isNotEmpty() && (vpnUrl.isEmpty() || vpnUrl == localUrl)
+
+    /** Endereço efetivo da VPN: quando vazio, reutiliza o endereço principal. */
+    fun effectiveVpnUrl(localUrl: String, vpnUrl: String): String =
+        if (sameAddress(localUrl, vpnUrl)) localUrl else vpnUrl
+
+    /**
+     * Com endereço único e VPN ativa, testar pela rota padrão passaria pela própria VPN e faria
+     * o app achar que está em casa, desligando a VPN em loop. Nesse caso só vale testar pelo Wi-Fi.
+     */
+    fun shouldProbeLocalOnDefaultRoute(sameAddress: Boolean, vpnActive: Boolean): Boolean =
+        !sameAddress || !vpnActive
+
     fun retryDelaySeconds(attempt: Int): Long =
         retryDelaysSeconds.getOrElse(attempt) { STEADY_RETRY_SECONDS }
 

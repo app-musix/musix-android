@@ -55,7 +55,11 @@ class SettingsActivity : Activity() {
         result.setText(R.string.testing)
         thread {
             val local = describe(settings.localUrl)
-            val vpn = describe(settings.vpnUrl)
+            val vpn = if (ConnectionRules.sameAddress(settings.localUrl, settings.vpnUrl)) {
+                getString(R.string.same_as_local)
+            } else {
+                describe(settings.vpnUrl)
+            }
             runOnUiThread {
                 result.text = "${getString(R.string.test_local, local)}\n${getString(R.string.test_vpn, vpn)}"
             }

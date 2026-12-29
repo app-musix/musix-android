@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <!-- HTTP puro liberado: os endereços são digitados no aparelho e não vão para o repositório. -->
-    <base-config cleartextTrafficPermitted="true" />
+    <!-- HTTP puro liberado e confiança nas CAs do usuário (ex.: CA local do Caddy instalada no aparelho).
+         Os endereços são digitados no aparelho e não vão para o repositório. -->
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </base-config>
 </network-security-config>

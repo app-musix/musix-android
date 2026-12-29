@@ -2,6 +2,11 @@
 
 A versão fica em `gradle.properties` (`musixVersion`), fonte única. Toda entrega publicada sobe a versão; o Android só atualiza por cima se o número crescer.
 
+## 0.10.5 (2026-12-29)
+
+- **HTTPS local (CA instalada no aparelho):** `network_security_config.xml` passa a confiar nas CAs do usuário (`<certificates src="user" />`) além das raízes do sistema, permitindo usar domínios internos em HTTPS sem erro de certificado no teste de conexão nem no WebView.
+- **Endereço único (casa e VPN iguais):** quando o campo de VPN fica vazio ou igual ao endereço de casa (uso com Split DNS no Tailscale), o app reutiliza o mesmo endereço na VPN e não testa a rota padrão como "casa" enquanto a VPN está ligada, evitando o loop de ligar e desligar a VPN fora de casa.
+
 ## 0.10.4 (2026-12-12)
 
 - **Corrigido:** a VPN não desligava em casa. Desde a 0.10.1 o endereço de casa era testado só por uma conexão presa ao Wi-Fi, e o Android recusa esse tipo de conexão quando a VPN do Tailscale está ligada; o teste falhava sempre e o app achava que não estava em casa. Agora testa primeiro pela rota normal (a VPN só leva o tráfego dela) e depois presa ao Wi-Fi. A falha do teste passa a aparecer no log (`MusixReach`).

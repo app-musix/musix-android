@@ -87,19 +87,22 @@ class ConnectionManager(private val context: Context, private val settings: Sett
     private fun evaluate() {
         if (listener == null) return
         val local = settings.localUrl
-        val vpn = settings.vpnUrl
-        // Rota padrão primeiro: a VPN só leva o tráfego dela, o IP de casa sai pelo Wi-Fi. Depois, preso
-        // ao Wi-Fi, para o caso de a VPN cobrir o IP local. (Com VPN não "contornável" o Android recusa
-        // o socket preso à rede, por isso o teste preso nunca pode ser o único.)
+        val configuredVpn = settings.vpnUrl
+        val sameAddress = ConnectionRules.sameAddress(local, configuredVpn)
+        val vpn = ConnectionRules.effectiveVpnUrl(local, configuredVpn)
+        val vpnActive = isVpnActive()
+        // Rota padrão primeiro quando os endereços são diferentes ou a VPN está desligada.
+        // Com endereço único (Split DNS) e VPN ligada, só o teste preso ao Wi-Fi prova que estamos em casa.
         val wifi = wifiNetworks.toList()
+        val probeDefault = ConnectionRules.shouldProbeLocalOnDefaultRoute(sameAddress, vpnActive)
         val localProbe = CompletableFuture.supplyAsync {
-            Reachability.isReachable(local) || wifi.any { Reachability.isReachable(local, it) }
+            (probeDefault && Reachability.isReachable(local)) || wifi.any { Reachability.isReachable(local, it) }
         }
-        val vpnReachable = Reachability.isReachable(vpn)
+        val vpnReachable = if (sameAddress && !vpnActive) false else Reachability.isReachable(vpn)
         val situation = ConnectionRules.Situation(
             localReachable = localProbe.join(),
             vpnReachable = vpnReachable,
-            vpnActive = isVpnActive(),
+            vpnActive = vpnActive,
             wifiAvailable = wifi.isNotEmpty(),
             vpnStartedByApp = settings.vpnStartedByApp,
             autoConnect = settings.autoConnect && vpn.isNotEmpty(),

@@ -5,8 +5,8 @@
     <string name="section_addresses">Endereços do servidor</string>
     <string name="section_connection">Conexão</string>
     <string name="local_url_label">Endereço em casa</string>
-    <string name="vpn_url_label">Endereço pela VPN (Tailscale)</string>
-    <string name="url_hint">http://endereco:porta</string>
+    <string name="vpn_url_label">Endereço pela VPN (opcional se for o mesmo)</string>
+    <string name="url_hint">https://endereco ou http://ip:porta</string>
     <string name="addresses_note">Os endereços ficam só neste aparelho.</string>
     <string name="auto_connect_label">Ligar VPN e Bluetooth ao sair do Wi-Fi</string>
     <string name="auto_connect_rules">Quando o endereço de casa deixa de responder, o app liga o Tailscale e passa a usar o endereço da VPN. Sem Wi-Fi, liga também o Bluetooth.\n\n• O MUSIX precisa estar aberto na tela.\n• O Tailscale precisa estar instalado, com a conta conectada.\n• Ao voltar para casa, o app desliga a VPN, mesmo que você a tenha ligado.\n• O app nunca desliga o Bluetooth.</string>
@@ -20,6 +20,7 @@
     <string name="reachable">respondeu</string>
     <string name="unreachable">não respondeu</string>
     <string name="not_set">sem endereço</string>
+    <string name="same_as_local">mesmo endereço de casa</string>
     <string name="playback_channel">Reprodução</string>
     <string name="previous">Anterior</string>
     <string name="play">Tocar</string>

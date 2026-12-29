@@ -91,4 +91,20 @@ class ConnectionRulesTest {
         assertEquals(false, ConnectionRules.shouldProbeLocalOnDefaultRoute(sameAddress = true, vpnActive = true))
         assertEquals(true, ConnectionRules.shouldProbeLocalOnDefaultRoute(sameAddress = false, vpnActive = true))
     }
+
+    @Test
+    fun describesCommonNetworkErrorsWithCodeAndMeaning() {
+        assertEquals(
+            "DNS_NXDOMAIN: Não resolveu o endereço (DNS)",
+            Reachability.describeError(java.net.UnknownHostException()),
+        )
+        assertEquals(
+            "TIMEOUT: Tempo esgotado (rota ou servidor sem resposta)",
+            Reachability.describeError(java.net.SocketTimeoutException()),
+        )
+        assertEquals(
+            "TLS_ERROR: Certificado HTTPS recusado pelo aparelho",
+            Reachability.describeError(javax.net.ssl.SSLHandshakeException("cert")),
+        )
+    }
 }

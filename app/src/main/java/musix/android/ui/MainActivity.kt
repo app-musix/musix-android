@@ -24,6 +24,7 @@ import musix.android.media.MediaService
 import musix.android.update.Updater
 import musix.android.web.AndroidBridge
 import musix.android.web.CookieSync
+import org.json.JSONObject
 
 /** Casca: mostra o cliente web do servidor e acompanha o endereço escolhido. */
 class MainActivity : Activity() {
@@ -34,6 +35,7 @@ class MainActivity : Activity() {
 
     /** Endereço (origem) carregado no WebView; null antes da primeira carga. */
     private var loadedBase: String? = null
+    private var lastOfflineError: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -137,6 +139,7 @@ class MainActivity : Activity() {
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                 if (!request.isForMainFrame) return
                 loadedBase = null
+                setOfflineStatus("WEB_${error.errorCode}: ${error.description}")
                 showOffline(true)
                 connection.recheck(RELOAD_DELAY_MS)
             }
@@ -153,6 +156,10 @@ class MainActivity : Activity() {
             setSupportZoom(false)
         }
         offline.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView, url: String?) {
+                lastOfflineError?.let { pushOfflineStatus(it) }
+            }
+
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 if (request.url.scheme != "musix") return true
                 when (request.url.host) {
@@ -165,6 +172,17 @@ class MainActivity : Activity() {
         offline.loadUrl(OFFLINE_PAGE)
     }
 
+    private fun setOfflineStatus(error: String?) {
+        val text = error ?: return
+        lastOfflineError = text
+        pushOfflineStatus(text)
+    }
+
+    private fun pushOfflineStatus(text: String) {
+        val quoted = JSONObject.quote(text)
+        offline.evaluateJavascript("window.musixOffline&&window.musixOffline.setStatus($quoted)", null)
+    }
+
     /** Mostra ou esconde a tela "sem servidor"; escondida, a animação do jogo para (economiza bateria). */
     private fun showOffline(show: Boolean) {
         if (show == (offline.visibility == View.VISIBLE)) return
@@ -172,13 +190,15 @@ class MainActivity : Activity() {
         if (show) offline.onResume() else offline.onPause()
     }
 
-    private fun showServer(url: String?) {
+    private fun showServer(url: String?, error: String?) {
         val current = loadedBase
         if (url == null) {
+            setOfflineStatus(error)
             // Com a página já aberta não a cobrimos: a música pode seguir pelo buffer.
             if (current == null) showOffline(true)
             return
         }
+        lastOfflineError = null
         showOffline(false)
         if (url == current) return
         val path = if (current != null) web.url?.removePrefix(current).orEmpty() else ""

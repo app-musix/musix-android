@@ -2,11 +2,14 @@
 
 A versão fica em `gradle.properties` (`musixVersion`), fonte única. Toda entrega publicada sobe a versão; o Android só atualiza por cima se o número crescer.
 
+## 0.10.6 (2026-12-29)
+
+- **Diagnóstico na tela "sem servidor":** exibe o código do erro e o motivo na frente (ex.: `DNS_NXDOMAIN`, `TIMEOUT`, `TLS_ERROR`, `CONN_REFUSED`, `WEB_...`) no lugar do aviso genérico.
+
 ## 0.10.5 (2026-12-29)
 
 - **HTTPS local (CA instalada no aparelho):** `network_security_config.xml` passa a confiar nas CAs do usuário (`<certificates src="user" />`) além das raízes do sistema, permitindo usar domínios internos em HTTPS sem erro de certificado no teste de conexão nem no WebView.
 - **Endereço único (casa e VPN iguais):** quando o campo de VPN fica vazio ou igual ao endereço de casa (uso com Split DNS no Tailscale), o app reutiliza o mesmo endereço na VPN e não testa a rota padrão como "casa" enquanto a VPN está ligada, evitando o loop de ligar e desligar a VPN fora de casa.
-- **Diagnóstico na tela "sem servidor":** exibe o código do erro e o motivo na frente (ex.: `DNS_NXDOMAIN`, `TIMEOUT`, `TLS_ERROR`, `CONN_REFUSED`, `WEB_...`) no lugar do aviso genérico.
 
 ## 0.10.4 (2026-12-12)
 
